@@ -430,12 +430,17 @@ export class MultilayerIjump extends GeneralizedAstarAutorouter {
       }
 
       let overcomeDistance: number | null = null
-      if (node?.obstacleHit) {
+      // Use the current node's obstacle OR the parent's obstacle to compute
+      // how far we need to travel laterally to get past the obstacle. Without
+      // checking the parent's obstacle, lateral directions can travel very far
+      // (up to wallDistance), causing wild trace jumps.
+      const obstacleToOvercome = node?.obstacleHit ?? node.parent?.obstacleHit
+      if (obstacleToOvercome) {
         overcomeDistance = getDistanceToOvercomeObstacle({
           node,
           travelDir,
           wallDir: { ...forwardDir, wallDistance: this.OBSTACLE_MARGIN },
-          obstacle: node.obstacleHit,
+          obstacle: obstacleToOvercome,
           obstacles,
           OBSTACLE_MARGIN: this.OBSTACLE_MARGIN,
           SHOULD_DETECT_CONJOINED_OBSTACLES: true,
